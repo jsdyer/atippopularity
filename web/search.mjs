@@ -4,8 +4,8 @@ export function normalize(value) {
   return value.toLowerCase().normalize("NFKD").replace(/\p{M}+/gu, "").replace(wordBoundary, " ").trim();
 }
 
-export function prepare(rows, orgs) {
-  return rows.map(row => [row, normalize([row[0], row[1], row[2], row[3], row[4], orgs[row[2]] || ""].join(" "))]);
+export function prepare(rows, orgs, titles = {}) {
+  return rows.map(row => [row, normalize([row[0], row[1], row[2], row[3], row[4], orgs[row[2]] || "", titles[row[0]] || ""].join(" "))]);
 }
 
 // Each match contains the source row, total, latest reported month index,
@@ -42,31 +42,35 @@ export function find(packages, {query = "", organization = "", from = 0, to = In
 export function overview(matches) {
   const leaders = [];
   let total = 0, singles = 0;
-  const byId = new Map();
   for (const m of matches) {
     total += m[1];
     singles += Number(m[1] === 1);
-    byId.set(m[0][0], m);
     if (leaders.length < 10 || m[1] > leaders.at(-1)) {
       leaders.push(m[1]);
       leaders.sort((a,b) => b-a);
       if (leaders.length > 10) leaders.pop();
     }
   }
-  // Include the first leader even when ranking by latest, peak or repeat months.
-  const first = matches[0];
-  let other;
-  for (const m of matches) {
-    if (m !== first && (!other || m[3] > other[3] || (m[3] === other[3] && m[1] > other[1]))) other = m;
-  }
-  return {total, singles, top:leaders.reduce((s,n) => s+n,0), first, other, byId};
+  return {total, singles, top:leaders.reduce((s,n) => s+n,0)};
 }
 
-export function pair(stats, a, b) {
-  const first = stats.byId.get(a) || stats.first;
-  let second = stats.byId.get(b) || stats.other;
-  if (first === second) second = first === stats.first ? stats.other : stats.first;
-  return [first,second].filter(Boolean);
+// Keep chosen records across text searches. Both must use the same time window.
+export function pair(index, ids, {from,to}) {
+  return [...new Set(ids)].slice(0,2).flatMap(id=>{
+    const entry=index.get(id);
+    return entry ? find([entry],{from,to}) : [];
+  });
+}
+
+export function measure(match,sort){
+  return match[{months:3,peak:4,recent:2}[sort] || 1];
+}
+
+export function pageOf(matches,page,limit=10){
+  const pages=Math.max(1,Math.ceil(matches.length/limit));
+  page=Math.min(pages,Math.max(1,Number.isSafeInteger(page)?page:1));
+  const start=(page-1)*limit;
+  return {page,pages,start,rows:matches.slice(start,start+limit)};
 }
 
 export function band(n) {

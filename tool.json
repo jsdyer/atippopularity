@@ -1,7 +1,7 @@
 {
   "id": "atippopularity",
   "title": "The ATIP Popularity Index",
-  "description": "Compare the Canadian government records people request again. Rank copy requests by total, busiest month or months with requests, then explore two calendars side by side.",
+  "description": "See which federal records people ask to read again. Pick a topic, read the original request summary and explore monthly copy counts.",
   "category": "explorers",
   "tags": [
     "ati",

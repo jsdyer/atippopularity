@@ -1,7 +1,7 @@
 # ATIP Popularity Index
 
 <!-- coolcode:guide -->
-Compare the Port Hope tree plan with visa officer records. The calendars show 999 requests for the tree plan in one month, while the visa package drew requests over 26 months. Choose a number to explore that month or use the A and B buttons to compare another pair. The file counts copy requests and cannot identify unique readers or explain a spike.
+Pick Halifax or ransomware to see which federal records people asked to read again. Open a title to read the original request summary and see how many copies people requested each month. Select **Compare** on two records for side-by-side calendars. One person can make multiple requests.
 <!-- /coolcode:guide -->
 
 A browser-only search and ranking tool for the Treasury Board of Canada Secretariat's [ATI informal requests per summary](https://open.canada.ca/data/en/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412/resource/e664cf3d-6cb7-4aaa-adfa-e459c2552e3e) dataset. Published at <https://coolcode.ca/atippopularity/> when GitHub Pages deployment succeeds.
@@ -10,12 +10,16 @@ Search titles, request references and institutions, select a period, see package
 
 ## Explore the rankings
 
-The [illustrated comparison](https://coolcode.ca/atippopularity/request-patterns/) works without JavaScript. Its numbers stay tied to the October 7, 2026 source edition. The main explorer searches all published package identifiers, references, bilingual summaries and institution names. The first calendar starts with the first ranked match. The second starts with another match with the most positive months, breaking ties by total requests. Choose A or B on any result to replace a calendar, including results on later pages. Copy the current address to share the selection. Linked queries use the latest published data and can change as Treasury Board revises counts.
+The [illustrated comparison](https://coolcode.ca/atippopularity/request-patterns/) works without JavaScript. Its numbers stay tied to the October 7, 2026 source edition. The main explorer opens with one ranked list. Try [ransomware](https://coolcode.ca/atippopularity/#q=ransomware), [records requested across many months](https://coolcode.ca/atippopularity/#sort=months), or [the Port Hope tree plan](https://coolcode.ca/atippopularity/#record=3c1be26542a25dbff394488d5d1d5368). Open a title for the government summary and monthly totals. Select a month to see the whole archive for that month. The browser Back button restores your previous view.
 
-- **Most requested** sums counts in the selected months.
+Choose **Compare** on two records for calendars. Your first choice follows you across topics, institutions and result pages. Both calendars use the same dates. Narrowing the dates can remove a selection with no count in that range. Share the current address to preserve your filters, page, pair or open summary. Linked queries use the latest published data and can change as Treasury Board revises counts.
+
+Search covers identifiers, references, bilingual summaries, institution names and short editorial titles. Add titles to `web/titles.json` by stable package identifier after checking the full summary. Missing titles fall back to an excerpt. Edit the topic buttons in `web/index.html` to change suggestions. The search accepts other terms directly. Each page shows ten results. Bars use the largest matching score across all pages as their reference. Dates in the latest-first ranking appear without bars.
+
+- **Most requests overall** sums counts in the selected months.
 - **Most months with requests** counts months with a positive published figure. They need not be consecutive.
-- **Biggest single month** uses the largest count for any one month. The first month at that high appears beside the count.
-- **Latest reported month** sorts by the last row, which can include an explicit zero.
+- **Most in one month** uses the largest count for any one month. The first month at that high appears beside the count.
+- **Latest reports first** sorts by the last row, which can include an explicit zero.
 - The share calculation always takes the ten largest totals among the filtered matches, or all matches when fewer than ten qualify. A package with one request contributes to the single-request count only if its selected total equals one.
 - A dash means no package count was tabulated. Months before or after the selected range are blank. A reported zero has its own outlined cell. Both calendars use the same fixed colour bands with exact counts printed. Opening a summary shows the full available history, including months outside the comparison.
 

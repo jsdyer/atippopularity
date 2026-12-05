@@ -1,6 +1,6 @@
-import {prepare, find, overview, pair} from "./search.mjs";
+import {prepare, find, overview, pair, measure, pageOf} from "./search.mjs";
 
-let entries, pending, previousKey, previousRows, stats;
+let entries, index, pending, previousKey, previousRows, stats;
 
 async function request(path) {
   const response = await fetch(new URL(path, import.meta.url), {signal: AbortSignal.timeout(75_000)});
@@ -11,7 +11,8 @@ async function request(path) {
 async function load() {
   const manifest = await (await request("./data/manifest.json")).json();
   if (manifest.version !== 1 || !manifest.rows || !manifest.chunks.length) throw new Error("Incomplete manifest");
-  self.postMessage({type:"metadata", manifest});
+  const titles = await request("./titles.json").then(r=>r.json()).catch(()=>({}));
+  self.postMessage({type:"metadata", manifest, titles});
   let loaded = 0, next = 0;
   const buffers = [];
   async function read() {
@@ -31,7 +32,8 @@ async function load() {
   }
   await Promise.all(Array.from({length:Math.min(4, manifest.chunks.length)}, read));
   if (loaded !== manifest.rows) throw new Error("Snapshot is incomplete");
-  entries = prepare(buffers.flat(), manifest.organizations);
+  entries = prepare(buffers.flat(), manifest.organizations, titles);
+  index=new Map(entries.map(entry=>[entry[0][0],entry]));
   if (pending) search(pending);
 }
 
@@ -42,15 +44,13 @@ function search({id, filters, page, a, b, detailId}) {
     stats = overview(previousRows);
     previousKey = key;
   }
-  const limit = 15;
-  const pages = Math.max(1, Math.ceil(previousRows.length / limit));
-  page = Math.min(pages, Math.max(1,page));
-  self.postMessage({type:"results", id, total:previousRows.length, page, pages,
-    comparison:pair(stats,a,b), detail:stats.byId.get(detailId)?.[0],
-    missing:[a,b,detailId].some(key => key && !stats.byId.has(key)),
+  const ids=[a,b].filter(Boolean);
+  const comparison=pair(index,ids,filters);
+  const detail=index.get(detailId)?.[0];
+  self.postMessage({type:"results", id, total:previousRows.length, ...pageOf(previousRows,page),
+    comparison, detail, missing:comparison.length!==ids.length || Boolean(detailId && !detail),
     counts:{total:stats.total, singles:stats.singles, top:stats.top},
-    leaders:previousRows.slice(0,10),
-    rows:previousRows.slice((page-1)*limit,page*limit)});
+    max:previousRows.length ? measure(previousRows[0],filters.sort) : 0});
 }
 
 self.onmessage = ({data}) => {

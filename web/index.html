@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17201c">
-  <meta name="description" content="Compare Canadian access-to-information records by copy requests, busiest month and months of repeat interest. Explore rankings and monthly calendars.">
+  <meta name="description" content="See which Canadian government records people ask to read again. Browse by topic, read the original request summary and see how many copies people requested each month.">
   <title>Most requested Canadian ATIP records by month · CoolCode</title>
   <meta property="og:title" content="Which Canadian records do people request again?">
   <meta property="og:description" content="Compare a one-month surge with years of repeat requests in the federal access-to-information archive.">
@@ -18,62 +18,87 @@
 <body>
   <header class="hero"><div class="wrap">
     <div class="mast"><a class="brand" href="https://coolcode.ca/"><span aria-hidden="true">&gt;_</span> CoolCode.ca</a><a href="https://coolcode.ca/atip/">ATIP Explorer ↗</a></div>
-    <div class="intro"><p class="kicker">CANADIAN ACCESS TO INFORMATION</p><h1>ATIP Popularity Index</h1><p>When someone asks for a copy of records already released by a federal institution, the request can appear here. Compare one busy month with years of repeat interest.</p></div>
+    <div class="intro">
+      <div><p class="kicker">ATIP POPULARITY INDEX · CANADA</p>
+        <h1>Which government records do people ask to read again?</h1>
+        <p>Once a federal office releases documents under access to information, others can ask for copies. Each request adds one to the count, even if the same person asks twice.</p>
+        <button id="jump-list" hidden>See the rankings ↓</button>
+      </div>
+      <a class="story" href="./request-patterns/"><span>One surprising example</span><strong>999 requests in one month</strong>All for a tree protection plan on a street in Port Hope. <u>See when people asked →</u></a>
+    </div>
   </div></header>
   <main class="wrap">
-    <p class="start"><a href="./request-patterns/">See the tree plan with 999 copy requests in one month</a> · <button id="jump-search">Search the archive</button></p>
-    <noscript><p>Open the illustrated comparison above to explore two real records without JavaScript.</p></noscript>
-    <section class="panel search" aria-labelledby="search-title">
-      <h2 id="search-title">Which records kept drawing requests?</h2>
-      <p>Choose a ranking and compare two packages of released records. The calendars start with the first result and another package with requests in many months.</p>
-      <div class="chips starters" aria-label="Explore the whole archive">
-        <button data-rank="popular">Most requested</button><button data-rank="months">Most months with requests</button>
-        <button data-rank="peak">Biggest single month</button><button data-rank="latest">Latest reporting month</button>
+    <noscript><p>The rankings need JavaScript. <a href="./request-patterns/">Read two illustrated examples</a> or download the source file below.</p></noscript>
+    <section class="panel search" aria-label="Explore records">
+      <fieldset id="controls" disabled><legend class="sr">Choose a topic or a ranking</legend>
+      <div class="searchline">
+        <label>Find a subject, department or request number
+          <input id="q" type="search" maxlength="240" placeholder="Place, topic or file number">
+        </label>
+        <div class="chips" aria-label="Try a topic"><span>Try a topic</span>
+          <button data-query="unidentified flying">UFOs</button><button data-query="ransomware">Ransomware</button>
+          <button data-query="railway">Railways</button><button data-query="Halifax">Halifax</button><button data-query="study permit">Study permits</button>
+        </div>
       </div>
-      <details id="filters"><summary>Search by topic, institution or date</summary>
-      <label for="q">Search the bilingual summaries, request numbers or institutions</label>
-      <input id="q" type="search" maxlength="240" placeholder="Try procurement, Cuba, or A-2024-01949">
-      <div class="controls">
-        <label>Institution <select id="org"><option value="">All institutions</option></select></label>
-        <label>Requests from <select id="from"></select></label>
-        <label>Requests through <select id="to"></select></label>
-        <label>Rank by <select id="sort"><option value="popular">Most requests</option><option value="months">Most months with requests</option><option value="peak">Biggest single month</option><option value="recent">Latest reported month</option></select></label>
+      <div class="filterline">
+        <details id="filters"><summary>Department and dates</summary>
+          <div class="controls">
+            <label>Institution <select id="org"><option value="">All institutions</option></select></label>
+            <label>First month <select id="from"></select></label>
+            <label>Last month <select id="to"></select></label>
+          </div>
+          <button id="latest">Show only the latest month</button>
+        </details>
+        <button id="reset">Start over</button>
       </div>
-      <div class="chips" aria-label="Search suggestions"><span>Try a topic</span><button type="button" data-query="unidentified">Unidentified</button><button type="button" data-query="ransomware">Ransomware</button><button type="button" data-query="procurement">Procurement</button><button type="button" data-query="railway">Railway</button></div></details>
-      <div class="actions"><span id="selection"></span><button type="button" id="top" hidden>See top 10 ↓</button><button type="button" id="reset">Clear filters</button><a id="share" href="./">Link to this comparison</a></div>
+      <label class="compact-sort">Show first
+        <select id="compact-sort"><option value="popular">Most requests overall</option><option value="months">Most months with requests</option><option value="peak">Most in one month</option><option value="recent">Latest reports first</option></select>
+      </label>
+      <div class="sorts" role="group" aria-label="Rank records by">
+        <button data-rank="popular" aria-pressed="true">Most requests overall</button>
+        <button data-rank="months" aria-pressed="false">Most months with requests</button>
+        <button data-rank="peak" aria-pressed="false">Most in one month</button>
+        <button data-rank="recent" aria-pressed="false">Latest reports first</button>
+      </div>
+    </fieldset></section>
+
+    <p id="message" role="status">Loading federal request counts…</p>
+    <section id="picked" class="panel" hidden aria-label="Selected records">
+      <p id="selection" role="status"></p>
+      <button id="clear-pair">Cancel comparison</button>
     </section>
-    <p id="message" role="status">Preparing the interactive rankings…</p>
     <section class="panel" id="patterns" hidden aria-labelledby="pattern-heading">
       <p class="eyebrow" id="period"></p>
-      <h2 id="pattern-heading">A sudden surge or steady interest?</h2>
-      <p id="insight"></p>
+      <h2 id="pattern-heading">When did people ask for each record?</h2>
+      <p id="insight">Read across each year. Every number counts requests for a copy in that month. Select a number to explore other records that month.</p>
       <div class="legend" aria-label="Copy requests per month"><strong>Requests per month</strong>
         <span class="one">1</span><span class="few">2–4</span><span class="some">5–9</span><span class="many">10–99</span><span class="burst">100+</span>
         <span class="zero">0 reported</span><span class="absent">– No count</span></div>
       <div class="pair" id="pair"></div>
-      <p class="limited">Select a number to inspect that month. A dash means the file gives no count for that package. Empty corners fall outside the selected dates. Requests can come from the same person. The file cannot explain a spike.</p>
-      <button type="button" id="jump-ranking">Change either record in the ranking ↓</button>
+      <p class="limited">A dash means the file gives no count. Blank cells fall outside the chosen dates. The data cannot explain why a count changed.</p>
+      <div class="actions"><button id="jump-ranking">Back to the list ↓</button><a id="pair-link">Link to this comparison</a></div>
     </section>
-    <section class="panel" id="ranking" hidden aria-labelledby="rank-heading">
-      <p class="eyebrow" id="rank-period"></p><h2 id="rank-heading">Top records</h2>
-      <p id="concentration"></p><p id="scale" class="limited"></p>
-      <ol id="leaders"></ol>
-      <button type="button" id="jump-results">Browse all matches and read the summaries ↓</button>
+    <section id="ranking" hidden aria-labelledby="rank-heading">
+      <p class="eyebrow" id="rank-period"></p><h2 id="rank-heading"></h2>
+      <p id="scale"></p>
+      <button id="edit-search">Change search or ranking ↑</button>
+      <div class="listmeta"><span id="status"></span><a id="share" href="./">Link to this list</a></div>
+      <ol id="results"></ol>
+      <nav id="pagination" aria-label="Result pages" hidden><button id="previous" type="button">← Previous</button><span id="page"></span><button id="next" type="button">Next →</button></nav>
+      <details class="panel"><summary>How concentrated were these requests?</summary><p id="concentration"></p></details>
     </section>
-    <section class="metrics" aria-label="Snapshot totals">
+    <section class="metrics" aria-label="Full archive totals">
       <div><strong id="metric-requests">—</strong><span>Copy requests in full archive</span></div>
-      <div><strong id="metric-packages">—</strong><span>Distinct record packages</span></div>
+      <div><strong id="metric-packages">—</strong><span>Distinct released records</span></div>
       <div><strong id="metric-period">—</strong><span>Reporting months</span></div>
     </section>
-    <div class="columns">
-      <section aria-labelledby="results-title">
-        <h2 id="results-title">Requested records</h2>
-        <p id="status" role="status" aria-live="polite">Loading the published counts…</p>
-        <ol id="results"></ol>
-        <nav id="pagination" aria-label="Result pages" hidden><button id="previous" type="button">← Previous</button><span id="page"></span><button id="next" type="button">Next →</button></nav>
-      </section>
-      <aside class="panel notes"><h2>How to read the rankings</h2><p>The federal file records informal requests for published ATI packages. A reporting month is when people requested copies. The original requests can be older.</p><p>Counts reflect use of this channel, not the number of distinct people or the popularity of all access requests. A missing package gives no count for this index.</p><p id="source-dates">Snapshot information loads with the data.</p><a href="https://open.canada.ca/data/en/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412/resource/e664cf3d-6cb7-4aaa-adfa-e459c2552e3e">Official CSV and data dictionary ↗</a></aside>
-    </div>
+    <aside class="panel notes"><h2>What can I learn here?</h2>
+      <p>Each row represents documents released together in response to one original access request. Open the title to read the government’s summary and see the monthly copy counts. The official listing can help you request the documents themselves.</p>
+      <p>The months tell you when people asked for copies. The documents may be much older. A request count cannot tell you how many different people asked, whether copies arrived, or why a record drew attention. Records missing from this federal dataset may still exist.</p>
+      <p>Search checks the English and French summaries, institutions, identifiers and short titles. Use quotation marks for a phrase. Equal scores can continue on the next page.</p>
+      <p id="source-dates">Snapshot information loads with the data.</p>
+      <a href="https://open.canada.ca/data/en/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412/resource/e664cf3d-6cb7-4aaa-adfa-e459c2552e3e">Treasury Board data and definitions ↗</a>
+    </aside>
   </main>
   <footer><div class="wrap">By Jeffrey Dyer · No account · No tracking · Official sources<br>Treasury Board of Canada Secretariat. Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. <a href="https://github.com/jsdyer/atippopularity">Source code ↗</a> <a href="https://coolcode.ca/report/?tool=atippopularity" referrerpolicy="no-referrer">Report an issue</a></div></footer>
   <dialog id="detail" aria-labelledby="detail-title">

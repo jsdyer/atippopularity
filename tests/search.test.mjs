@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {find, prepare, overview, pair, calendar, band} from '../web/search.mjs';
+import {find, prepare, overview, pair, measure, pageOf, calendar, band} from '../web/search.mjs';
 
 const rows=[
   ['spike','A-1','a','Trees','Arbres',[0,10,2,0],10],
@@ -30,13 +30,27 @@ test('concentration uses all matches even when the leading ten are sorted by rec
   assert.equal(stats.top,95);
   assert.equal(stats.singles,1);
 });
-test('a pair has no duplicates and gracefully handles empty or single selections',()=>{
-  const get=(f,a,b)=>pair(overview(find(source,f)),a,b).map(m=>m[0][0]);
-  assert.deepEqual(get({sort:'peak'}),['spike','regular']);
-  assert.deepEqual(get({},'one','spike'),['one','spike']);
-  assert.deepEqual(get({},'regular','regular'),['regular','spike']);
-  assert.deepEqual(get({organization:'b'},'gone'),['one']);
-  assert.deepEqual(get({query:'no such record'}),[]);
+test('only selected records appear and comparisons survive a different topic search',()=>{
+  const index=new Map(source.map(entry=>[entry[0][0],entry]));
+  const get=(ids,filters={})=>pair(index,ids,filters).map(m=>m[0][0]);
+  assert.deepEqual(get([]),[]);
+  assert.deepEqual(get(['regular','regular']),['regular']);
+  assert.deepEqual(get(['gone','one']),['one']);
+  assert.deepEqual(get(['spike','regular'],{query:'study'}),['spike','regular']);
+  assert.deepEqual(get(['one','spike'],{from:0,to:1}),['spike']);
+});
+test('plain titles are searchable and pagination keeps the ranking units',()=>{
+  const labelled=prepare(rows,{}, {regular:'Example topic'});
+  assert.equal(find(labelled,{query:'example'})[0][0][0],'regular');
+  const matches=find(labelled,{sort:'peak'});
+  const second=pageOf(matches,9,2);
+  assert.equal(second.start,2);
+  assert.equal(second.page,2);
+  assert.equal(second.rows.length,1);
+  assert.equal(measure(matches[0],'peak'),10);
+  assert.equal(measure(matches[0],'popular'),10);
+  assert.equal(measure(matches[0],'months'),1);
+  assert.equal(pageOf(matches,NaN).page,1);
 });
 test('calendar inserts missing months, honours clipped ranges and preserves reported zero',()=>{
   const months=['2023-12','2024-02','2024-03'];
