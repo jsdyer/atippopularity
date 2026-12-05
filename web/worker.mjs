@@ -1,6 +1,6 @@
-import {prepare, find} from "./search.mjs";
+import {prepare, find, overview, pair} from "./search.mjs";
 
-let entries, pending, previousKey, previousRows;
+let entries, pending, previousKey, previousRows, stats;
 
 async function request(path) {
   const response = await fetch(new URL(path, import.meta.url), {signal: AbortSignal.timeout(75_000)});
@@ -35,16 +35,21 @@ async function load() {
   if (pending) search(pending);
 }
 
-function search({id, filters, page}) {
+function search({id, filters, page, a, b, detailId}) {
   const key = JSON.stringify(filters);
   if (previousKey !== key) {
     previousRows = find(entries, filters);
+    stats = overview(previousRows);
     previousKey = key;
   }
   const limit = 15;
   const pages = Math.max(1, Math.ceil(previousRows.length / limit));
   page = Math.min(pages, Math.max(1,page));
   self.postMessage({type:"results", id, total:previousRows.length, page, pages,
+    comparison:pair(stats,a,b), detail:stats.byId.get(detailId)?.[0],
+    missing:[a,b,detailId].some(key => key && !stats.byId.has(key)),
+    counts:{total:stats.total, singles:stats.singles, top:stats.top},
+    leaders:previousRows.slice(0,10),
     rows:previousRows.slice((page-1)*limit,page*limit)});
 }
 

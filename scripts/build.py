@@ -13,6 +13,10 @@ import shutil
 from tempfile import TemporaryDirectory
 from time import sleep
 from urllib.request import Request, urlopen
+if __package__:
+    from .guide import write_guide
+else:
+    from guide import write_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = "https://open.canada.ca/data/en/dataset/2916fad5-ebcc-4c86-b0f3-4f619b29f412/resource/e664cf3d-6cb7-4aaa-adfa-e459c2552e3e"
@@ -115,6 +119,7 @@ def write_build(raw, modified, output, live):
     with TemporaryDirectory(prefix="atip-popularity-", dir=output.parent) as tmp:
         stage = Path(tmp) / "site"
         shutil.copytree(ROOT / "web", stage)
+        write_guide(stage)
         asset = stage / "data"
         asset.mkdir()
         chunks = []

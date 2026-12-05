@@ -1,13 +1,17 @@
 {
   "id": "atippopularity",
   "title": "The ATIP Popularity Index",
-  "description": "See which released records received the most informal copy requests.",
+  "description": "Compare the Canadian government records people request again. Rank copy requests by total, busiest month or months with requests, then explore two calendars side by side.",
   "category": "explorers",
   "tags": [
     "ati",
     "foi",
     "statistics",
-    "informal"
+    "informal",
+    "ATIP",
+    "access to information",
+    "popular requests",
+    "request history"
   ],
   "icon": "list-ordered",
   "url": "/atippopularity/",
@@ -18,5 +22,12 @@
     "mode": "snapshot",
     "detail": "Treasury Board records how often people request copies of previously released access-to-information packages.",
     "cadence": "Daily"
-  }
+  },
+  "project_sitemap": true,
+  "use_cases": [
+    {
+      "path": "request-patterns/",
+      "title": "Compare a one-month surge with years of repeat ATIP requests"
+    }
+  ]
 }
