@@ -56,9 +56,9 @@ def write_guide(stage):
 <link rel="canonical" href="{GUIDE}"><meta property="og:url" content="{GUIDE}">
 <meta property="og:type" content="article"><meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
-<link rel="stylesheet" href="../style.css"><script type="application/ld+json">{schema}</script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg"><link rel="stylesheet" href="../style.css"><script type="application/ld+json">{schema}</script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
-<body class="guide"><header class="hero"><nav class="mast wrap"><a href="/">CoolCode.ca</a><a href="../">ATIP Popularity Index</a></nav></header>
+<body class="guide"><header class="hero"><nav class="mast wrap"><a href="/">CoolCode.ca</a><a class="brand" href="../">ATIP Popularity Index</a></nav></header>
 <main class="wrap"><section class="panel"><p class="eyebrow">Canadian access to information · September 2019 to September 2026</p>
 <h1>One busy month or years of repeat interest?</h1>
 <p class="lead">A tree protection plan drew 999 copy requests in February 2025 and one more in July. A package about visa officer training and study permits drew just 44 requests, spread across 26 months.</p>
